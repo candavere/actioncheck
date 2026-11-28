@@ -8,7 +8,9 @@ export interface ContextRef {
   offset: number;          // offset of the root identifier inside the expression text
 }
 export interface Call { name: string; offset: number }
-export interface ParseResult { refs: ContextRef[]; calls: Call[]; errors: ExprError[] }
+/** truthyRefs: context references whose value is used directly as a boolean: the whole expression,
+ *  an operand of !, or an operand of && / ||. A reference inside a comparison or a function call is not. */
+export interface ParseResult { refs: ContextRef[]; calls: Call[]; errors: ExprError[]; truthyRefs: ContextRef[] }
 
 export interface Extracted { inner: string; start: number; end: number } // start = index of "${{", end = index after "}}"
 export interface ExtractResult { expressions: Extracted[]; errors: ExprError[] }
@@ -63,10 +65,12 @@ function tokenize(src: string): Tok[] {
 export function parseExpression(src: string): ParseResult {
   const refs: ContextRef[] = [];
   const calls: Call[] = [];
+  const truthyRefs: ContextRef[] = [];
+  const truthy = (r: ContextRef | null) => { if (r) truthyRefs.push(r); };
   let toks: Tok[];
   try { toks = tokenize(src); } catch (e) {
     const pe = e as ParseError;
-    return { refs, calls, errors: [{ message: pe.message, offset: pe.offset }] };
+    return { refs, calls, errors: [{ message: pe.message, offset: pe.offset }], truthyRefs };
   }
   let pos = 0;
   const peek = () => toks[pos];
@@ -77,12 +81,35 @@ export function parseExpression(src: string): ParseResult {
     return next();
   };
 
-  function orExpr(): void { andExpr(); while (isP("||")) { next(); andExpr(); } }
-  function andExpr(): void { eqExpr(); while (isP("&&")) { next(); eqExpr(); } }
-  function eqExpr(): void { cmpExpr(); while (isP("==") || isP("!=")) { next(); cmpExpr(); } }
-  function cmpExpr(): void { unary(); while (isP("<") || isP("<=") || isP(">") || isP(">=")) { next(); unary(); } }
-  function unary(): void { if (isP("!")) { next(); unary(); return; } postfix(); }
-  function postfix(): void {
+  // Each level returns the reference when the subexpression is exactly one context reference, else null.
+  function orExpr(): ContextRef | null {
+    const first = andExpr();
+    if (!isP("||")) return first;
+    truthy(first);
+    while (isP("||")) { next(); truthy(andExpr()); }
+    return null;
+  }
+  function andExpr(): ContextRef | null {
+    const first = eqExpr();
+    if (!isP("&&")) return first;
+    truthy(first);
+    while (isP("&&")) { next(); truthy(eqExpr()); }
+    return null;
+  }
+  function eqExpr(): ContextRef | null {
+    const first = cmpExpr();
+    if (!(isP("==") || isP("!="))) return first;
+    while (isP("==") || isP("!=")) { next(); cmpExpr(); }
+    return null;
+  }
+  function cmpExpr(): ContextRef | null {
+    const first = unary();
+    if (!(isP("<") || isP("<=") || isP(">") || isP(">="))) return first;
+    while (isP("<") || isP("<=") || isP(">") || isP(">=")) { next(); unary(); }
+    return null;
+  }
+  function unary(): ContextRef | null { if (isP("!")) { next(); truthy(unary()); return null; } return postfix(); }
+  function postfix(): ContextRef | null {
     const ref = primary();
     for (;;) {
       if (isP(".")) {
@@ -100,6 +127,7 @@ export function parseExpression(src: string): ParseResult {
         expectP("]");
       } else break;
     }
+    return ref;
   }
   function primary(): ContextRef | null {
     const t = next();
@@ -118,19 +146,19 @@ export function parseExpression(src: string): ParseResult {
       refs.push(ref);
       return ref;
     }
-    if (t.kind === "punct" && t.value === "(") { orExpr(); expectP(")"); return null; }
+    if (t.kind === "punct" && t.value === "(") { const inner = orExpr(); expectP(")"); return inner; }
     throw new ParseError(t.kind === "eof" ? "unexpected end of expression" : `unexpected ${describe(t)}`, t.offset);
   }
 
   try {
     if (peek().kind === "eof") throw new ParseError("empty expression", 0);
-    orExpr();
+    truthy(orExpr());
     if (peek().kind !== "eof") throw new ParseError(`unexpected ${describe(peek())} after end of expression`, peek().offset);
   } catch (e) {
     if (!(e instanceof ParseError)) throw e;
-    return { refs, calls, errors: [{ message: e.message, offset: e.offset }] };
+    return { refs, calls, errors: [{ message: e.message, offset: e.offset }], truthyRefs: [] };
   }
-  return { refs, calls, errors: [] };
+  return { refs, calls, errors: [], truthyRefs };
 }
 
 function describe(t: Tok): string {

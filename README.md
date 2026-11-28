@@ -13,6 +13,7 @@ actionlint (1.7.12) checks workflows. When a workflow uses a local action, it re
 | AC004 | `steps.foo` where no step has id `foo`, or the step only runs later; duplicate step ids; outputs pointing at missing steps |
 | AC006 | broken `${{ }}` expressions, unknown functions, typo'd contexts, `secrets` anywhere, and `needs` and `vars` anywhere except a step's bare `if:` (see below) |
 | AC007 | `uses:` with no `@ref` or in a malformed shape (error); a ref that isn't a full commit SHA (warning) |
+| AC010 | an input used as a boolean in `if:` (`if: inputs.flag`, `"!inputs.flag"`, or next to `&&`/`\|\|`): inputs are strings, so `'false'` counts as true (warning) |
 
 ## Install
 
@@ -102,6 +103,10 @@ GitHub's own runner rejects `needs` and `vars` in a composite action's `run:`, `
 - Run `46147369823`: in a bare `if:`, `needs.x.result == 'success'` and `vars.X == 'probe-value'` ran and `== 'nope'` was skipped; the same comparisons wrapped in `${{ }}` failed with `Unrecognized named-value`, and `bogus.x == ''` in a bare `if:` failed with `Unrecognized named-value: 'bogus'`. Summary: `SUMMARY3 needs_eq=success needs_neg=success needs_wrapped=failure vars_eq=success vars_neg=success vars_wrapped=failure bogus_if=failure`. Evidence: `evidence/probe3/`.
 
 So AC006 reports `needs` and `vars` everywhere except a step's bare `if:`. Other step fields (`name:`, `continue-on-error:`, `timeout-minutes:`) and action `outputs` were not probed; actioncheck still reports them there.
+
+### Inputs used as booleans (AC010)
+
+Composite action inputs are always strings. In `if:`, a non-empty string is true, so `if: inputs.flag` runs the step even when `flag` is `'false'`. GitHub's runner confirmed this in run `46159871423` (`evidence/probe4/`). Compare instead: `if: inputs.flag == 'true'`. A leading `!` must be quoted (`if: "!inputs.flag"`), because an unquoted `!` starts a YAML tag and the expression is lost.
 
 ## What it does not do
 

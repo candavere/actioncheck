@@ -1,0 +1,23 @@
+name: ac010-good
+description: inputs compared to strings, used in functions, or used outside if
+inputs:
+  flag:
+    description: f
+    default: 'false'
+  other:
+    description: o
+    default: ''
+runs:
+  using: composite
+  steps:
+    - if: inputs.flag == 'true'
+      shell: bash
+      run: echo a
+    - if: ${{ inputs.flag != 'false' && inputs.other == '' }}
+      shell: bash
+      run: echo b
+    - if: contains(inputs.other, 'x') || github.event_name == 'push'
+      shell: bash
+      run: echo c
+    - shell: bash
+      run: echo "${{ inputs.flag || 'default' }}"

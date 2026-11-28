@@ -35,3 +35,15 @@ test("fuzz: random strings never throw", () => {
     parseExpression(s); extractExpressions(s);
   }
 });
+
+test("truthyRefs: bare, !, && and || operands; not comparisons or call arguments", () => {
+  const names = (s: string) => parseExpression(s).truthyRefs.map((r) => [r.root, ...r.path].join("."));
+  assert.deepEqual(names("inputs.flag"), ["inputs.flag"]);
+  assert.deepEqual(names("!inputs.flag"), ["inputs.flag"]);
+  assert.deepEqual(names("inputs.a && inputs.b != ''"), ["inputs.a"]);
+  assert.deepEqual(names("inputs.a || inputs.b"), ["inputs.a", "inputs.b"]);
+  assert.deepEqual(names("(inputs.a)"), ["inputs.a"]);
+  assert.deepEqual(names("inputs.a == 'true'"), []);
+  assert.deepEqual(names("contains(inputs.a, 'x')"), []);
+  assert.deepEqual(parseExpression("inputs[inputs.k]").truthyRefs.length, 1);
+});

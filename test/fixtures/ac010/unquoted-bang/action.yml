@@ -1,0 +1,12 @@
+name: ac010-unquoted-bang
+description: an unquoted leading ! is a YAML tag, so the yaml parser drops the expression
+inputs:
+  flag:
+    description: f
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - if: !inputs.flag
+      shell: bash
+      run: echo a

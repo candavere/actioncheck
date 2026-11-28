@@ -1,0 +1,24 @@
+name: ac010-bad
+description: inputs used as booleans in if
+inputs:
+  flag:
+    description: f
+    default: 'false'
+  other:
+    description: o
+    default: ''
+runs:
+  using: composite
+  steps:
+    - if: inputs.flag
+      shell: bash
+      run: echo a
+    - if: "!inputs.flag"
+      shell: bash
+      run: echo b
+    - if: ${{ inputs.flag && inputs.other != '' }}
+      shell: bash
+      run: echo c
+    - if: inputs.other || inputs.flag
+      shell: bash
+      run: echo d

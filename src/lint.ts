@@ -22,6 +22,7 @@ export const RULES: RuleInfo[] = [
   { id: "AC004", name: "step-ids", description: "`steps.<id>` must refer to a step defined earlier; step ids must be unique; output values must point at existing steps." },
   { id: "AC006", name: "expressions", description: "Expressions must parse, call known functions and use contexts that exist in composite actions (no `secrets`, `needs` or `vars`)." },
   { id: "AC007", name: "uses-ref", description: "`uses:` must be `owner/repo[/path]@ref`, `./local`, or `docker://image`; refs not pinned to a full commit SHA are warnings." },
+  { id: "AC010", name: "input-as-boolean", description: "An input used as a boolean in `if:` (alone, after `!`, or next to `&&`/`||`) is a string, so `'false'` counts as true; compare it to a string instead." },
 ];
 
 // Contexts usable inside composite action steps.
@@ -114,6 +115,14 @@ export function lintSource(source: string, file: string, options: LintOptions = 
   function checkExpression(inner: string, srcOffset: number, stepIndex: number, field: string) {
     const r = parseExpression(inner);
     for (const e of r.errors) report("AC006", "error", `invalid expression: ${e.message}`, srcOffset + e.offset);
+    if (field === "if-bare" || field === "if-wrapped") {
+      // AC010: inputs are always strings; a non-empty string such as 'false' is truthy.
+      // Runner-verified in run 46159871423 (evidence/probe4/).
+      for (const t of r.truthyRefs) {
+        if (t.root.toLowerCase() !== "inputs" || t.path[0] == null) continue;
+        report("AC010", "warning", `input "${t.path[0]}" is used as a boolean in if:, but inputs are strings, so 'false' counts as true; compare it instead, for example inputs.${t.path[0]} == 'true'`, srcOffset + t.offset);
+      }
+    }
     for (const c of r.calls) {
       if (!KNOWN_FUNCTIONS.has(c.name.toLowerCase())) report("AC006", "error", `unknown function "${c.name}"`, srcOffset + c.offset);
     }

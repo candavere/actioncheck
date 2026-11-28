@@ -108,3 +108,15 @@ test("YAML errors are reported, not thrown", () => {
   assert.equal(r.diagnostics.length >= 1, true);
   assert.equal(r.diagnostics[0].ruleId, "AC000");
 });
+
+test("AC010 bad: inputs used as booleans in if:", () => {
+  expectDiags("ac010/bad", [["AC010", "warning", 13], ["AC010", "warning", 16], ["AC010", "warning", 19], ["AC010", "warning", 22], ["AC010", "warning", 22]]);
+  const d = run("ac010/bad").diagnostics.find((x) => x.line === 13)!;
+  assert.equal(d.column, 11);
+  assert.match(d.message, /inputs.flag == 'true'/);
+});
+test("AC010 good: comparisons, function arguments and non-if fields", () => expectDiags("ac010/good", []));
+test("AC010 unquoted if: !inputs.flag does not crash; yaml drops the tagged value, so only AC003 fires", () => {
+  // yaml 2.x reads `!inputs.flag` as a tag (TAG_RESOLVE_FAILED warning) and the value as "".
+  expectDiags("ac010/unquoted-bang", [["AC003", "warning", 4]]);
+});
