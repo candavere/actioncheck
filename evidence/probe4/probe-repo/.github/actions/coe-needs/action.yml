@@ -1,0 +1,12 @@
+name: p4 coe-needs
+description: continue-on-error from needs; the step fails, so the action passes only if the expression evaluated to true
+runs:
+  using: composite
+  steps:
+    - continue-on-error: ${{ needs.x.result == 'success' }}
+      shell: bash
+      run: exit 1
+    - shell: bash
+      env:
+        P: coe-needs
+      run: echo "PROBE4 $P ran"

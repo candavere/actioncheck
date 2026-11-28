@@ -1,0 +1,118 @@
+{
+  "runId": "46159871423",
+  "date": "2026-11-28",
+  "control": "CONTROL4 needs=[success] vars=[probe-value]",
+  "noop": {
+    "outcome": "success",
+    "out": ""
+  },
+  "coeControl": true,
+  "rows": [
+    {
+      "field": "name",
+      "context": "needs",
+      "job": "name-needs",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:39.5433466Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-needs/action.yml (Line: 6, Col: 13): Unrecognized named-value: 'needs'. Located at position 1 within expression: needs.x.result",
+        "##[error]GitHub.DistributedTask.ObjectTemplating.TemplateValidationException: The template is not valid. /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-needs/action.yml (Line: 6, Col: 13): Unrecognized named-value: 'needs'. Located at position 1 within expression: needs.x.result",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-needs/action.yml"
+      ]
+    },
+    {
+      "field": "name",
+      "context": "vars",
+      "job": "name-vars",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:34.7045451Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-vars/action.yml (Line: 6, Col: 13): Unrecognized named-value: 'vars'. Located at position 1 within expression: vars.X",
+        "##[error]GitHub.DistributedTask.ObjectTemplating.TemplateValidationException: The template is not valid. /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-vars/action.yml (Line: 6, Col: 13): Unrecognized named-value: 'vars'. Located at position 1 within expression: vars.X",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/name-vars/action.yml"
+      ]
+    },
+    {
+      "field": "continue-on-error",
+      "context": "needs",
+      "job": "coe-needs",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:34.5436118Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-needs/action.yml (Line: 6, Col: 26): Unrecognized named-value: 'needs'. Located at position 1 within expression: needs.x.result == 'success'",
+        "##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-needs/action.yml (Line: 6, Col: 26): Unexpected value '${{ needs.x.result == 'success' }}'",
+        "##[error]System.ArgumentException: Unexpected type 'StringToken' encountered while reading 'step continue-on-error'. The type 'BooleanToken' was expected.",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-needs/action.yml"
+      ]
+    },
+    {
+      "field": "continue-on-error",
+      "context": "vars",
+      "job": "coe-vars",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:34.2124023Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-vars/action.yml (Line: 6, Col: 26): Unrecognized named-value: 'vars'. Located at position 1 within expression: vars.X == 'probe-value'",
+        "##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-vars/action.yml (Line: 6, Col: 26): Unexpected value '${{ vars.X == 'probe-value' }}'",
+        "##[error]System.ArgumentException: Unexpected type 'StringToken' encountered while reading 'step continue-on-error'. The type 'BooleanToken' was expected.",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/coe-vars/action.yml"
+      ]
+    },
+    {
+      "field": "outputs-value",
+      "context": "needs",
+      "job": "output-needs",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:33.7486441Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-needs/action.yml (Line: 6, Col: 12): Unrecognized named-value: 'needs'. Located at position 1 within expression: needs.x.result",
+        "##[error]GitHub.DistributedTask.ObjectTemplating.TemplateValidationException: The template is not valid. /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-needs/action.yml (Line: 6, Col: 12): Unrecognized named-value: 'needs'. Located at position 1 within expression: needs.x.result",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-needs/action.yml"
+      ]
+    },
+    {
+      "field": "outputs-value",
+      "context": "vars",
+      "job": "output-vars",
+      "status": "REJECTED",
+      "outcome": "failure",
+      "out": "",
+      "errors": [
+        "﻿2026-11-28T15:26:34.1347242Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-vars/action.yml (Line: 6, Col: 12): Unrecognized named-value: 'vars'. Located at position 1 within expression: vars.X",
+        "##[error]GitHub.DistributedTask.ObjectTemplating.TemplateValidationException: The template is not valid. /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-vars/action.yml (Line: 6, Col: 12): Unrecognized named-value: 'vars'. Located at position 1 within expression: vars.X",
+        "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/output-vars/action.yml"
+      ]
+    }
+  ],
+  "timeout": {
+    "job": "timeout",
+    "outcome": "failure",
+    "ran": false,
+    "status": "LOAD ERROR",
+    "errors": [
+      "﻿2026-11-28T15:26:34.0514066Z ##[error]/home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/timeout/action.yml (Line: 6, Col: 7): Unexpected value 'timeout-minutes'",
+      "##[error]GitHub.DistributedTask.ObjectTemplating.TemplateValidationException: The template is not valid. /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/timeout/action.yml (Line: 6, Col: 7): Unexpected value 'timeout-minutes'",
+      "##[error]Failed to load /home/runner/work/actioncheck-probe4/actioncheck-probe4/./.github/actions/timeout/action.yml"
+    ]
+  },
+  "truth": {
+    "truth-default": {
+      "outcome": "success",
+      "bare": true,
+      "not": false,
+      "eq": false
+    },
+    "truth-with-false": {
+      "outcome": "success",
+      "bare": true,
+      "not": false,
+      "eq": false
+    }
+  },
+  "stop": []
+}

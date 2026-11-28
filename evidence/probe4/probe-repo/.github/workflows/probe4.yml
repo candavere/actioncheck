@@ -1,0 +1,167 @@
+name: probe4
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job x ran"
+  control:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          N: ${{ needs.x.result }}
+          V: ${{ vars.X }}
+        run: echo "CONTROL4 needs=[$N] vars=[$V]"
+  name-needs:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/name-needs
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 name-needs outcome=$OUTCOME out=[$OUT]"
+  name-vars:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/name-vars
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 name-vars outcome=$OUTCOME out=[$OUT]"
+  coe-needs:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/coe-needs
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 coe-needs outcome=$OUTCOME out=[$OUT]"
+  coe-vars:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/coe-vars
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 coe-vars outcome=$OUTCOME out=[$OUT]"
+  coe-github:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/coe-github
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 coe-github outcome=$OUTCOME out=[$OUT]"
+  output-needs:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/output-needs
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 output-needs outcome=$OUTCOME out=[$OUT]"
+  output-vars:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/output-vars
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 output-vars outcome=$OUTCOME out=[$OUT]"
+  timeout:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/timeout
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 timeout outcome=$OUTCOME out=[$OUT]"
+  noop:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/noop
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 noop outcome=$OUTCOME out=[$OUT]"
+  truth-default:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/truth
+        with:
+          label: truth-default
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 truth-default outcome=$OUTCOME out=[$OUT]"
+  truth-with-false:
+    needs: x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        continue-on-error: true
+        uses: ./.github/actions/truth
+        with:
+          label: truth-with-false
+          flag: false
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.p.outcome }}
+          OUT: ${{ steps.p.outputs.o }}
+        run: echo "RESULT4 truth-with-false outcome=$OUTCOME out=[$OUT]"

@@ -1,0 +1,9 @@
+name: p4 noop
+description: control; no needs, vars, or unusual keys
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        P: noop
+      run: echo "PROBE4 $P ran"

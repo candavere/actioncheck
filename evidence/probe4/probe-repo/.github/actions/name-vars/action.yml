@@ -1,0 +1,10 @@
+name: p4 name-vars
+description: vars in a composite step name
+runs:
+  using: composite
+  steps:
+    - name: "v ${{ vars.X }}"
+      shell: bash
+      env:
+        P: name-vars
+      run: echo "PROBE4 $P ran"

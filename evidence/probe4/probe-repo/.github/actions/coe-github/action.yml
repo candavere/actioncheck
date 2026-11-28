@@ -1,0 +1,12 @@
+name: p4 coe-github
+description: continue-on-error from github; the step fails, so the action passes only if the expression evaluated to true
+runs:
+  using: composite
+  steps:
+    - continue-on-error: ${{ github.event_name != '' }}
+      shell: bash
+      run: exit 1
+    - shell: bash
+      env:
+        P: coe-github
+      run: echo "PROBE4 $P ran"

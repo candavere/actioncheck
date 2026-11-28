@@ -1,0 +1,27 @@
+name: p4 truth
+description: string truthiness of an input in a bare if
+inputs:
+  flag:
+    description: flag
+    default: 'false'
+  label:
+    description: label
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: inputs.flag
+      shell: bash
+      env:
+        P: ${{ inputs.label }}-bare
+      run: echo "PROBE4 $P ran"
+    - if: "!inputs.flag"
+      shell: bash
+      env:
+        P: ${{ inputs.label }}-not
+      run: echo "PROBE4 $P ran"
+    - if: inputs.flag == 'true'
+      shell: bash
+      env:
+        P: ${{ inputs.label }}-eq
+      run: echo "PROBE4 $P ran"

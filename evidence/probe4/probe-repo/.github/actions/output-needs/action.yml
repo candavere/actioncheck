@@ -1,0 +1,13 @@
+name: p4 output-needs
+description: needs in an action output value
+outputs:
+  o:
+    description: o
+    value: ${{ needs.x.result }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        P: output-needs
+      run: echo "PROBE4 $P ran"

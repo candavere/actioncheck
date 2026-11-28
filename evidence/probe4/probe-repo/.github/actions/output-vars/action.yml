@@ -1,0 +1,13 @@
+name: p4 output-vars
+description: vars in an action output value
+outputs:
+  o:
+    description: o
+    value: ${{ vars.X }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        P: output-vars
+      run: echo "PROBE4 $P ran"

@@ -1,0 +1,12 @@
+name: p4 timeout
+description: timeout-minutes is not a documented composite step key. Load error, ignored (sleep finishes), or enforced (killed after 1 minute)?
+runs:
+  using: composite
+  steps:
+    - timeout-minutes: 1
+      shell: bash
+      env:
+        P: timeout
+      run: |
+        sleep 75
+        echo "PROBE4 $P ran"

@@ -1,0 +1,12 @@
+name: p4 coe-vars
+description: continue-on-error from vars; the step fails, so the action passes only if the expression evaluated to true
+runs:
+  using: composite
+  steps:
+    - continue-on-error: ${{ vars.X == 'probe-value' }}
+      shell: bash
+      run: exit 1
+    - shell: bash
+      env:
+        P: coe-vars
+      run: echo "PROBE4 $P ran"
