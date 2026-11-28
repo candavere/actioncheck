@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { lintSource } from "../src/lint.js";
+import { isAllowed } from "../src/policy.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const fx = (p: string) => path.join(root, "test", "fixtures", p, "action.yml");
@@ -69,6 +70,25 @@ test("AC006 bad: secrets, needs, vars, typo context, syntax, unknown function", 
 });
 test("AC006 good: functions, filters, strings containing }}", () => expectDiags("ac006/good", []));
 test("AC006 needs and vars are allowed in a bare step if:", () => expectDiags("ac006/needs-vars-if", []));
+test("AC006 needs and vars in name:, continue-on-error: and output value: follow policy.ts", () => {
+  const cases: [string, string, number][] = [
+    ["needs", "outputs-value", 6], ["vars", "outputs-value", 9],
+    ["needs", "name", 13], ["vars", "name", 16],
+    ["needs", "continue-on-error", 19], ["vars", "continue-on-error", 22],
+  ];
+  const want: Exp[] = cases.filter(([c, f]) => !isAllowed(c, f)).map(([, , line]) => ["AC006", "error", line]);
+  expectDiags("ac006/needs-vars-probe4", want);
+});
+test("AC006 needs in a field with no runner evidence is reported", () => {
+  expectDiags("ac006/needs-vars-unlisted", [["AC006", "error", 6]]);
+  const d = run("ac006/needs-vars-unlisted").diagnostics[0];
+  assert.match(d.message, /timeout-minutes/);
+});
+test("AC006 needs/vars message names the field", () => {
+  const msgs = run("ac006/needs-vars-fields").diagnostics.map((d) => d.message);
+  assert.ok(msgs.some((m) => m.includes("a step's env:")), msgs.join("\n"));
+  assert.ok(msgs.some((m) => m.includes("a step's if: written with ${{ }}")), msgs.join("\n"));
+});
 test("AC006 needs and vars are errors in env:, with:, working-directory: and a wrapped if:", () => {
   expectDiags("ac006/needs-vars-fields", [["AC006", "error", 8], ["AC006", "error", 9], ["AC006", "error", 13], ["AC006", "error", 14]]);
 });

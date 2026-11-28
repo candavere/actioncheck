@@ -1,0 +1,24 @@
+name: ac006-needs-vars-probe4
+description: needs and vars in a step name, continue-on-error and an output value (fields probed by probe4)
+outputs:
+  n:
+    description: n
+    value: ${{ needs.x.result }}
+  v:
+    description: v
+    value: ${{ vars.X }}
+runs:
+  using: composite
+  steps:
+    - name: n ${{ needs.x.result }}
+      shell: bash
+      run: echo n
+    - name: v ${{ vars.X }}
+      shell: bash
+      run: echo v
+    - continue-on-error: ${{ needs.x.result == 'success' }}
+      shell: bash
+      run: echo c
+    - continue-on-error: ${{ vars.X == 'probe-value' }}
+      shell: bash
+      run: echo c

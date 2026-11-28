@@ -1,0 +1,8 @@
+name: ac006-needs-vars-unlisted
+description: a field with no runner evidence (timeout-minutes is not a documented composite step key) is still reported
+runs:
+  using: composite
+  steps:
+    - timeout-minutes: ${{ needs.x.result == 'success' && 5 || 6 }}
+      shell: bash
+      run: echo t

@@ -1,6 +1,7 @@
 import { parseDocument, isMap, isSeq, isScalar, isPair, LineCounter } from "yaml";
 import type { Node, Pair, YAMLMap, Scalar } from "yaml";
 import { extractExpressions, parseExpression } from "./expr.js";
+import { isAllowed, allowedFields, fieldLabel } from "./policy.js";
 
 export type Level = "error" | "warning";
 export interface Diagnostic {
@@ -26,13 +27,8 @@ export const RULES: RuleInfo[] = [
 // Contexts usable inside composite action steps.
 // `secrets`: unavailable. The docs say "The secrets context is not available for composite actions":
 //   https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#secrets-context
-// `needs` and `vars`: unavailable in `run:` expressions. Verified on GitHub's runner in run 46002009819:
-//   "Unrecognized named-value: 'needs'" and "Unrecognized named-value: 'vars'", summary
-//   "needs=failure vars=failure matrix=success steps=success all=failure" (evidence/probe.log).
-//   Run 46146446155 (evidence/probe2/) also rejects them in env:, with: and working-directory:.
-//   A step's bare if: (no ${{ }}) accepts them and compares real values; the same if: wrapped
-//   in ${{ }} is rejected, and an unknown context in a bare if: is rejected (run 46147369823,
-//   evidence/probe3/). So needs/vars are not reported only in a bare if:.
+// `needs` and `vars`: where the runner accepts them is recorded field by field in policy.ts,
+//   with the run ID behind each entry.
 const ALLOWED_CONTEXTS = new Set(["github", "env", "inputs", "steps", "runner", "job", "strategy", "matrix"]);
 const KNOWN_FUNCTIONS = new Set([
   "contains", "startswith", "endswith", "format", "join", "tojson", "fromjson", "hashfiles",
@@ -86,20 +82,21 @@ export function lintSource(source: string, file: string, options: LintOptions = 
   });
 
   // stepIndex = index of the step being checked, or -1 for action outputs (any step may be referenced).
-  function checkString(node: Scalar, stepIndex: number, bare: boolean) {
+  function checkString(node: Scalar, stepIndex: number, field: string) {
+    const bare = field === "if";
     const value = node.value;
     if (typeof value !== "string") return;
     const startOffset = node.range?.[0] ?? 0;
     const endOffset = node.range?.[1] ?? startOffset;
     const ex = extractExpressions(value);
-    const pieces: { inner: string; srcOffset: number; bareIf: boolean }[] = [];
+    const pieces: { inner: string; srcOffset: number; field: string }[] = [];
     let cursor = startOffset;
     for (const e of ex.expressions) {
       const raw = value.slice(e.start, e.end);
       const found = source.indexOf(raw, cursor);
       const srcStart = found >= 0 && found <= endOffset ? found : startOffset;
       if (found >= 0 && found <= endOffset) cursor = found + raw.length;
-      pieces.push({ inner: e.inner, srcOffset: srcStart + 3, bareIf: false });
+      pieces.push({ inner: e.inner, srcOffset: srcStart + 3, field: field === "if" ? "if-wrapped" : field });
     }
     for (const err of ex.errors) {
       const raw = value.slice(err.offset, err.offset + 3);
@@ -109,12 +106,12 @@ export function lintSource(source: string, file: string, options: LintOptions = 
     if (bare && ex.expressions.length === 0 && ex.errors.length === 0 && value.trim() !== "") {
       // `if:` without ${{ }} is itself an expression.
       const found = source.indexOf(value, startOffset);
-      pieces.push({ inner: value, srcOffset: found >= 0 && found <= endOffset ? found : startOffset, bareIf: true });
+      pieces.push({ inner: value, srcOffset: found >= 0 && found <= endOffset ? found : startOffset, field: "if-bare" });
     }
-    for (const p of pieces) checkExpression(p.inner, p.srcOffset, stepIndex, p.bareIf);
+    for (const p of pieces) checkExpression(p.inner, p.srcOffset, stepIndex, p.field);
   }
 
-  function checkExpression(inner: string, srcOffset: number, stepIndex: number, inBareIf: boolean) {
+  function checkExpression(inner: string, srcOffset: number, stepIndex: number, field: string) {
     const r = parseExpression(inner);
     for (const e of r.errors) report("AC006", "error", `invalid expression: ${e.message}`, srcOffset + e.offset);
     for (const c of r.calls) {
@@ -127,10 +124,12 @@ export function lintSource(source: string, file: string, options: LintOptions = 
         report("AC006", "error", "the \"secrets\" context is not available in composite actions; pass the secret in as an input", off);
         continue;
       }
-      // needs/vars: rejected in run:, env:, with:, working-directory: and a ${{ }}-wrapped if:;
-      // accepted in a bare if: (runs 46002009819, 46146446155, 46147369823).
+      // needs/vars: allowed or reported per field, from runner evidence (policy.ts).
       if (rootName === "needs" || rootName === "vars") {
-        if (!inBareIf) report("AC006", "error", `the "${rootName}" context is not available in composite actions except in a step's if: written without \${{ }}; pass the value in as an input`, off);
+        if (!isAllowed(rootName, field)) {
+          const ok = allowedFields(rootName);
+          report("AC006", "error", `the "${rootName}" context is not available in ${fieldLabel(field)} in a composite action${ok.length ? ` (GitHub's runner accepts it only in ${ok.join(", ")})` : ""}; pass the value in as an input`, off);
+        }
         continue;
       }
       if (!ALLOWED_CONTEXTS.has(rootName)) {
@@ -159,17 +158,18 @@ export function lintSource(source: string, file: string, options: LintOptions = 
     }
   }
 
-  function walk(node: unknown, stepIndex: number, bare: boolean) {
-    if (isScalar(node)) checkString(node, stepIndex, bare);
-    else if (isMap(node)) for (const p of node.items) walk(p.value, stepIndex, false);
-    else if (isSeq(node)) for (const n of node.items) walk(n, stepIndex, false);
+  // field = the step key the value sits under (env and with keep their key for nested values).
+  function walk(node: unknown, stepIndex: number, field: string) {
+    if (isScalar(node)) checkString(node, stepIndex, field);
+    else if (isMap(node)) for (const p of node.items) walk(p.value, stepIndex, field === "if" ? "if-nested" : field);
+    else if (isSeq(node)) for (const n of node.items) walk(n, stepIndex, field === "if" ? "if-nested" : field);
   }
 
   // Action outputs.
   const outputs = get(root, "outputs");
   if (isMap(outputs)) for (const p of outputs.items) if (isMap(p.value)) {
     const v = get(p.value, "value");
-    if (isScalar(v)) checkString(v, -1, false);
+    if (isScalar(v)) checkString(v, -1, "outputs-value");
   }
 
   steps.forEach((s, i) => {
@@ -183,7 +183,7 @@ export function lintSource(source: string, file: string, options: LintOptions = 
       const k = String(p.key.value).toLowerCase();
       if (k === "uses") { if (isScalar(p.value)) checkUses(p.value); continue; }
       if (k === "id") continue;
-      walk(p.value, i, k === "if");
+      walk(p.value, i, k);
     }
   });
 
