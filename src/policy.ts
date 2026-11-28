@@ -16,12 +16,12 @@ export const NEEDS_VARS_ALLOWED: Record<string, boolean> = {
   "vars:with": false, // RUNNER-VERIFIED run 46146446155 (evidence/probe2/)
   "needs:working-directory": false, // RUNNER-VERIFIED run 46146446155 (evidence/probe2/)
   "vars:working-directory": false, // RUNNER-VERIFIED run 46146446155 (evidence/probe2/)
-  "needs:name": false, // UNVERIFIED: not probed
-  "vars:name": false, // UNVERIFIED: not probed
-  "needs:continue-on-error": false, // UNVERIFIED: not probed
-  "vars:continue-on-error": false, // UNVERIFIED: not probed
-  "needs:outputs-value": false, // UNVERIFIED: not probed
-  "vars:outputs-value": false, // UNVERIFIED: not probed
+  "needs:name": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
+  "vars:name": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
+  "needs:continue-on-error": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
+  "vars:continue-on-error": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
+  "needs:outputs-value": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
+  "vars:outputs-value": false, // RUNNER-VERIFIED run 46159871423 (evidence/probe4/): REJECTED
 };
 
 const LABELS: Record<string, string> = {
