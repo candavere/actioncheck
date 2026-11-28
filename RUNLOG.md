@@ -173,3 +173,8 @@
 - package.json and package-lock.json version 0.2.0; README workflow pin @0.2.0; README intro corrected (jactionlint 2.6.0 catches undeclared inputs and missing step ids); CHANGELOG.md added.
 - .github/workflows/release.yml: on tag v*, checks the tag matches package.json, runs tests, publishes with --provenance (npm trusted publishing, or the NPM_TOKEN secret). Provenance needs a CI provider; a local npm publish can't attach it.
 - Tests (Node 22.23.5): 55 / 55 pass, 0 fail. Dogfood corpus: 0 errors, 1 warning.
+
+### Next release (2026-11-28): 0.3.0
+- Probe4 run 46159871423 on candavere/actioncheck-probe4 (private): `needs`/`vars` REJECTED in a step's `name:`, `continue-on-error:` and an output's `value:`; `timeout-minutes` LOAD ERROR; `if: inputs.flag` ran with the default `'false'` (truth-default). Evidence in `evidence/probe4/`.
+- Patch 0001 refactored AC006 policy per field (58/58 tests); `probe4-apply.mjs` recorded the six field results with no value change (58/58 tests); patch 0002 added AC010 (62/62 tests).
+- README, CHANGELOG and RUNLOG updated for 0.3.0; version bumped with `npm version 0.3.0 --no-git-tag-version`; README pin now `actioncheck@0.3.0`. Not pushed or released yet at this point.

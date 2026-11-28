@@ -73,7 +73,7 @@ Exit codes: `0` no errors (warnings are allowed), `1` errors found, `2` usage or
 - uses: actions/setup-node@v7
   with:
     node-version: 22
-- run: npx --yes actioncheck@0.2.0 --format github
+- run: npx --yes actioncheck@0.3.0 --format github
 ```
 
 ### Inputs (AC003): what is checked
@@ -101,8 +101,9 @@ GitHub's own runner rejects `needs` and `vars` in a composite action's `run:`, `
 - Run `46002009819` logged `Unrecognized named-value: 'needs'` and `Unrecognized named-value: 'vars'` for `run:`, with summary `SUMMARY needs=failure vars=failure matrix=success steps=success all=failure`. The same expressions in a workflow step printed `CONTROL vars.X=[probe-value]` and `CONTROL needs.x.result=[success]`. Evidence: `evidence/probe.log`, `evidence/probe-repo/`, `evidence/README.md`.
 - Run `46146446155` logged the same errors for `env:`, `with:` and `working-directory:`, and ran the bare `if:` steps: `SUMMARY2 needs_if=success needs_env=failure needs_with=failure needs_workdir=failure vars_if=success vars_env=failure vars_with=failure vars_workdir=failure`. Evidence: `evidence/probe2/`.
 - Run `46147369823`: in a bare `if:`, `needs.x.result == 'success'` and `vars.X == 'probe-value'` ran and `== 'nope'` was skipped; the same comparisons wrapped in `${{ }}` failed with `Unrecognized named-value`, and `bogus.x == ''` in a bare `if:` failed with `Unrecognized named-value: 'bogus'`. Summary: `SUMMARY3 needs_eq=success needs_neg=success needs_wrapped=failure vars_eq=success vars_neg=success vars_wrapped=failure bogus_if=failure`. Evidence: `evidence/probe3/`.
+- Run `46159871423`: a step's `name:`, `continue-on-error:` and an output's `value:` were REJECTED for both `needs` and `vars` (`Unrecognized named-value` and `Failed to load` in each case). `timeout-minutes` in a composite step showed LOAD ERROR (`Unexpected value 'timeout-minutes'`). Evidence: `evidence/probe4/`.
 
-So AC006 reports `needs` and `vars` everywhere except a step's bare `if:`. Other step fields (`name:`, `continue-on-error:`, `timeout-minutes:`) and action `outputs` were not probed; actioncheck still reports them there.
+So AC006 accepts `needs` and `vars` only in a step's bare `if:`. It reports them in `name:`, `continue-on-error:` and an output's `value:` (run `46159871423`), and in the fields covered by earlier runs (`run:`, `env:`, `with:`, `working-directory:` and a `${{ }}`-wrapped `if:`). The same run showed `timeout-minutes` as a LOAD ERROR on the runner (`Unexpected value 'timeout-minutes'`); reporting keys that composite steps don't support is a possible future rule, not implemented.
 
 ### Inputs used as booleans (AC010)
 
